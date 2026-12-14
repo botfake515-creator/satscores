@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Board Bluebook™ | Student Score Portal — Jozen_Countdown</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f4f6f9; color: #1e242b; }
+    .cb-blue { background-color: #0077c8; }
+    .cb-blue-dark { background-color: #005a9e; }
+    .cb-navy { background-color: #14233c; }
+    .cb-card { background: #ffffff; border: 1px solid #dce3ec; border-radius: 10px; box-shadow: 0 2px 8px rgba(20, 35, 60, 0.05); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print { body { display: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- Top College Board Header -->
+  <header class="cb-navy text-white px-6 py-3.5 flex items-center justify-between shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 rounded bg-[#0077c8] flex items-center justify-center font-extrabold text-lg tracking-tight">CB</div>
+      <div>
+        <div class="text-sm font-bold tracking-wide leading-tight">College Board <span class="font-normal text-sky-300">| Bluebook™</span></div>
+        <div class="text-[11px] text-slate-300">Digital SAT® Score Release Portal • Jozen_Countdown</div>
+      </div>
+    </div>
+    <div id="header-user-area" class="hidden flex items-center space-x-3 text-xs">
+      <img id="header-cat-avatar" src="" alt="Cat avatar" class="w-8 h-8 rounded-full border border-sky-400 bg-white shrink-0" />
+      <span id="header-role-badge" class="px-2.5 py-1 rounded-full font-semibold bg-sky-900 text-sky-200 border border-sky-700">Student</span>
+      <span id="header-email" class="text-slate-300 hidden sm:inline"></span>
+      <button id="btn-logout" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-white font-medium transition cursor-pointer">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+
+    <!-- STEP 1: Secret Access Token Gate -->
+    <section id="view-gate" class="cb-card w-full max-w-md p-8">
+      <div class="mb-6">
+        <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-sky-100 text-[#0077c8] rounded mb-2">Restricted Access</span>
+        <h1 class="text-2xl font-bold text-[#14233c]">Enter Access Token</h1>
+        <p class="text-sm text-slate-500 mt-1">Provide your assigned <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded font-semibold">pirate token</code> or <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded font-semibold">admin token</code> to proceed.</p>
+      </div>
+      <form id="form-token" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Portal Token</label>
+          <input id="input-token" type="password" required placeholder="Enter token..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0077c8]" />
+        </div>
+        <p id="gate-error" class="text-xs text-red-600 font-medium hidden">Invalid token. Please verify your credentials.</p>
+        <button type="submit" class="w-full py-2.5 cb-blue hover:cb-blue-dark text-white font-semibold rounded-lg text-sm transition shadow-sm cursor-pointer">Verify Token</button>
+      </form>
+    </section>
+
+    <!-- STEP 2: Profile Details (Full Name, Nickname, Age, Gender) Right After Secret Code -->
+    <section id="view-profile-details" class="cb-card w-full max-w-md p-8 hidden">
+      <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-sky-100 text-[#0077c8] rounded mb-2">Candidate Intake</span>
+      <h2 class="text-xl font-bold text-[#14233c]">Tell Us About You</h2>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Enter your details so we can greet you by nickname and assign your unique funny cat avatar.</p>
+
+      <div class="flex items-center gap-4 p-3.5 rounded-lg bg-slate-50 border border-slate-200 mb-5">
+        <img id="intake-cat-preview" src="" alt="Funny cat preview" class="w-16 h-16 rounded-full border-2 border-[#0077c8] bg-white shrink-0" />
+        <div class="text-xs">
+          <div class="font-bold text-[#14233c]">Unique Cat Avatar</div>
+          <p class="text-slate-500 mt-0.5">Each person gets a distinct funny cat design based on their profile.</p>
+        </div>
+      </div>
+
+      <form id="form-profile-details" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
+          <input id="input-full-name" type="text" required placeholder="e.g., Youssef Ahmed" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0077c8]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nickname</label>
+          <input id="input-nickname" type="text" required placeholder="e.g., Jozen" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0077c8]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Age</label>
+            <input id="input-age" type="number" min="10" max="99" required placeholder="17" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0077c8]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Gender</label>
+            <select id="input-gender" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0077c8]">
+              <option value="" disabled selected>Select...</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 cb-blue hover:cb-blue-dark text-white font-semibold rounded-lg text-sm transition shadow-sm cursor-pointer">Continue to Google Sign-In</button>
+      </form>
+    </section>
+
+    <!-- STEP 3: Google Sign-In -->
+    <section id="view-google" class="cb-card w-full max-w-md p-8 hidden text-center">
+      <img id="google-step-cat-avatar" src="" alt="Cat avatar" class="w-16 h-16 rounded-full border-2 border-[#0077c8] bg-white mx-auto mb-3" />
+      <h2 class="text-xl font-bold text-[#14233c]">Welcome, <span id="google-step-nickname" class="text-[#0077c8]">Friend</span>!</h2>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Sign in with your Google account to verify your session and receive your 6-digit Gmail code.</p>
+      <button id="btn-google-signin" class="w-full py-2.5 px-4 border border-slate-300 hover:bg-slate-50 rounded-lg flex items-center justify-center space-x-3 font-semibold text-sm text-slate-700 transition shadow-sm cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <p id="google-error" class="text-xs text-red-600 mt-4 hidden"></p>
+    </section>
+
+    <!-- STEP 4: 6-Digit Gmail OTP Verification -->
+    <section id="view-otp" class="cb-card w-full max-w-md p-8 hidden">
+      <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded mb-2">2-Step Verification</span>
+      <h2 class="text-xl font-bold text-[#14233c]">Check Your Gmail</h2>
+      <p class="text-sm text-slate-500 mt-1">We sent a 6-digit security code with subject <span class="font-semibold text-slate-700">"Six-digit code for Jozen_Countdown"</span> to <span id="otp-target-email" class="font-semibold text-[#0077c8]"></span>.</p>
+      <form id="form-otp" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">6-Digit Verification Code</label>
+          <input id="input-otp" type="text" maxlength="6" pattern="\d{6}" required placeholder="000000" class="w-full px-4 py-3 border border-slate-300 rounded-lg text-center text-2xl font-bold tracking-[0.4em] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0077c8]" />
+        </div>
+        <p id="otp-error" class="text-xs text-red-600 font-medium hidden">Incorrect code. Please check your inbox and try again.</p>
+        <button type="submit" class="w-full py-2.5 cb-blue hover:cb-blue-dark text-white font-semibold rounded-lg text-sm transition cursor-pointer">Verify & Continue</button>
+        <button type="button" id="btn-resend-otp" class="w-full text-xs text-[#0077c8] hover:underline font-medium cursor-pointer">Resend 6-digit code</button>
+      </form>
+    </section>
+
+    <!-- BANNED SCREEN -->
+    <section id="view-banned" class="cb-card w-full max-w-md p-8 hidden text-center border-red-300">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 font-extrabold text-xl">!</div>
+      <h2 class="text-xl font-bold text-red-700">Access Suspended</h2>
+      <p class="text-sm text-slate-600 mt-2">Your access to the Jozen_Countdown Score Portal has been restricted by the administrator.</p>
+    </section>
+
+    <!-- STEP 5: Main Portal Dashboard (Student + Admin Command Center) -->
+    <section id="view-portal" class="w-full max-w-5xl space-y-6 hidden">
+
+      <!-- Welcome Banner & Countdown -->
+      <div class="cb-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center space-x-4">
+          <img id="student-avatar" src="" alt="Funny Cat Profile" class="w-16 h-16 rounded-full object-cover border-2 border-[#0077c8] bg-white shrink-0" />
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#0077c8]">Official Score Report Status</div>
+            <h1 id="student-welcome-heading" class="text-2xl font-bold text-[#14233c]">Welcome, Candidate!</h1>
+            <p id="student-meta-line" class="text-xs text-slate-500 mt-0.5"></p>
+            <p class="text-xs text-slate-500 mt-0.5">Scheduled Release: <span class="font-semibold text-slate-700">December 18, 2026 at 1:58 PM (Egypt Time, UTC+2)</span></p>
+          </div>
+        </div>
+
+        <!-- Live Countdown Box -->
+        <div id="countdown-box" class="bg-[#14233c] text-white px-5 py-4 rounded-xl text-center min-w-[260px]">
+          <div class="text-[10px] uppercase tracking-widest text-sky-300 font-semibold mb-1">Time Until Release (UTC+2)</div>
+          <div id="countdown-timer" class="text-2xl font-extrabold tabular-nums tracking-tight">--d --h --m --s</div>
+          <div id="release-status-pill" class="mt-1.5 inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium">Scores Pending Release</div>
+        </div>
+      </div>
+
+      <!-- Dual Candidate Score Cards (Joe & Honda) -->
+      <div id="scores-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Joe's Score Card -->
+        <div class="cb-card p-6 relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Candidate Slot 01</span>
+              <h3 class="text-lg font-bold text-[#14233c]">Joe's SAT® Score</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-sky-50 text-[#0077c8] text-xs font-bold">Digital SAT</span>
+          </div>
+          <div id="joe-locked" class="py-8 text-center">
+            <div class="text-sm font-semibold text-slate-500">Score Locked Until Release</div>
+            <p class="text-xs text-slate-400 mt-1">Available Dec 18, 2026 • 1:58 PM EET</p>
+          </div>
+          <div id="joe-unlocked" class="hidden space-y-4">
+            <div class="flex items-baseline justify-between bg-slate-50 p-4 rounded-lg border border-slate-200">
+              <span class="text-xs font-bold uppercase text-slate-500">Total Score (400–1600)</span>
+              <span id="joe-total" class="text-4xl font-extrabold text-[#0077c8] tabular-nums">1540</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-medium">Reading & Writing</div>
+                <div id="joe-rw" class="text-xl font-bold text-[#14233c] tabular-nums mt-0.5">760</div>
+              </div>
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-medium">Math</div>
+                <div id="joe-math" class="text-xl font-bold text-[#14233c] tabular-nums mt-0.5">780</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Honda's Score Card -->
+        <div class="cb-card p-6 relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Candidate Slot 02</span>
+              <h3 class="text-lg font-bold text-[#14233c]">Honda's SAT® Score</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-sky-50 text-[#0077c8] text-xs font-bold">Digital SAT</span>
+          </div>
+          <div id="honda-locked" class="py-8 text-center">
+            <div class="text-sm font-semibold text-slate-500">Score Locked Until Release</div>
+            <p class="text-xs text-slate-400 mt-1">Available Dec 18, 2026 • 1:58 PM EET</p>
+          </div>
+          <div id="honda-unlocked" class="hidden space-y-4">
+            <div class="flex items-baseline justify-between bg-slate-50 p-4 rounded-lg border border-slate-200">
+              <span class="text-xs font-bold uppercase text-slate-500">Total Score (400–1600)</span>
+              <span id="honda-total" class="text-4xl font-extrabold text-[#0077c8] tabular-nums">1510</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-medium">Reading & Writing</div>
+                <div id="honda-rw" class="text-xl font-bold text-[#14233c] tabular-nums mt-0.5">740</div>
+              </div>
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-medium">Math</div>
+                <div id="honda-math" class="text-xl font-bold text-[#14233c] tabular-nums mt-0.5">770</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN COMMAND CENTER -->
+      <div id="admin-panel" class="cb-card p-6 sm:p-8 border-2 border-[#0077c8] hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-[#14233c] text-white rounded">Admin Command Center</span>
+            <h2 class="text-xl font-bold text-[#14233c] mt-1">Score Release, Security & Live Telemetry</h2>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button id="btn-toggle-release" class="px-4 py-2 rounded-lg text-xs font-bold text-white cb-blue hover:cb-blue-dark transition shadow-sm cursor-pointer">Force Early Score Release</button>
+          </div>
+        </div>
+
+        <!-- Score Editors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-sm text-[#14233c]">Edit Joe's Scores</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Reading & Writing</label>
+                <input id="edit-joe-rw" type="number" min="200" max="800" step="10" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Math</label>
+                <input id="edit-joe-math" type="number" min="200" max="800" step="10" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded text-sm tabular-nums" />
+              </div>
+            </div>
+            <button id="btn-save-joe" class="px-3.5 py-1.5 rounded bg-[#14233c] text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">Save Joe's Score</button>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-sm text-[#14233c]">Edit Honda's Scores</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Reading & Writing</label>
+                <input id="edit-honda-rw" type="number" min="200" max="800" step="10" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Math</label>
+                <input id="edit-honda-math" type="number" min="200" max="800" step="10" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded text-sm tabular-nums" />
+              </div>
+            </div>
+            <button id="btn-save-honda" class="px-3.5 py-1.5 rounded bg-[#14233c] text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">Save Honda's Score</button>
+          </div>
+        </div>
+
+        <!-- Live User Activity & Ban Controls -->
+        <div>
+          <h4 class="font-bold text-sm text-[#14233c] mb-3">Verified Users & Minute-by-Minute Tracking</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <tr>
+                  <th class="px-4 py-2.5">Cat</th>
+                  <th class="px-4 py-2.5">Full Name & Nickname</th>
+                  <th class="px-4 py-2.5">Age / Gender</th>
+                  <th class="px-4 py-2.5">Email</th>
+                  <th class="px-4 py-2.5">Active</th>
+                  <th class="px-4 py-2.5">Status</th>
+                  <th class="px-4 py-2.5">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Screenshot / Security Alerts Log -->
+        <div>
+          <h4 class="font-bold text-sm text-red-700 mb-2">Security & Screenshot Attempt Alerts</h4>
+          <div id="admin-alerts-list" class="space-y-2 max-h-48 overflow-y-auto text-xs bg-red-50/60 border border-red-200 rounded-lg p-3">
+            <div class="text-slate-400 italic">No security alerts recorded yet.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Firebase + Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, serverTimestamp, increment, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION
+    // =========================================================================
+    const ADMIN_EMAIL = "sathondajoe@gmail.com";
+    const PIRATE_TOKEN = "pirate token";
+    const ADMIN_TOKEN = "admin token";
+
+    const EMAILJS_PUBLIC_KEY = "JE28Pdr0ip1F9_wai";
+    const EMAILJS_SERVICE_ID = "service_2k8ux58";
+    const EMAILJS_TEMPLATE_ID = "template_7roc0xr";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBub1BvqdQEeqxEgm403MX0nxtJYUibMy0",
+      authDomain: "score-code.firebaseapp.com",
+      projectId: "score-code",
+      storageBucket: "score-code.firebasestorage.app",
+      messagingSenderId: "1074366736981",
+      appId: "1:1074366736981:web:d0086efbc219ad7b3d02dc",
+      measurementId: "G-9HV45YDHMT"
+    };
+
+    const TARGET_RELEASE_MS = new Date("2026-12-18T13:58:00+02:00").getTime();
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    // =========================================================================
+    // UNIQUE FUNNY CAT AVATAR GENERATOR PER PERSON
+    // =========================================================================
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || "cat");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function generateFunnyCatAvatar(seedInput) {
+      const h = hashSeed(seedInput);
+      const furColors = ["#F59E0B", "#94A3B8", "#FB923C", "#A855F7", "#F472B6", "#38BDF8", "#FACC15", "#4ADE80"];
+      const earColors = ["#FDE68A", "#E2E8F0", "#FED7AA", "#E9D5FF", "#FBCFE8", "#BAE6FD", "#FEF08A", "#BBF7D0"];
+      const bgColors = ["#EFF6FF", "#FEF3C7", "#FCE7F3", "#ECFDF5", "#F3E8FF", "#FFF7ED"];
+
+      const fur = furColors[h % furColors.length];
+      const innerEar = earColors[(h >>> 3) % earColors.length];
+      const bg = bgColors[(h >>> 6) % bgColors.length];
+      const styleVariant = (h >>> 9) % 4; // 0: derpy/wide, 1: sunglasses, 2: surprised 'O', 3: smug/wink
+      const hasSpots = ((h >>> 11) % 2) === 0;
+      const tilt = (((h >>> 12) % 9) - 4) * 1.5;
+
+      let eyesAndMouth = "";
+      if (styleVariant === 0) {
+        // Googly / derpy eyes + goofy tongue
+        eyesAndMouth = `
+          <circle cx="40" cy="54" r="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="42" cy="53" r="4.2" fill="#0F172A"/>
+          <circle cx="43.5" cy="51.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="60" cy="55" r="7.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="58" cy="57" r="3.6" fill="#0F172A"/>
+          <circle cx="59" cy="56" r="1.2" fill="#FFFFFF"/>
+          <path d="M46 66 L54 66 L50 71 Z" fill="#FB7185"/>
+          <path d="M43 72 Q50 78 57 72" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M47 74 Q50 84 53 74 Z" fill="#FDA4AF" stroke="#1E293B" stroke-width="2"/>
+        `;
+      } else if (styleVariant === 1) {
+        // Cool cat sunglasses + grin
+        eyesAndMouth = `
+          <rect x="29" y="47" width="19" height="13" rx="3" fill="#0F172A" stroke="#FACC15" stroke-width="2"/>
+          <rect x="52" y="47" width="19" height="13" rx="3" fill="#0F172A" stroke="#FACC15" stroke-width="2"/>
+          <line x1="48" y1="52" x2="52" y2="52" stroke="#FACC15" stroke-width="2.5"/>
+          <line x1="33" y1="50" x2="38" y2="57" stroke="#FFFFFF" stroke-width="1.5" opacity="0.65"/>
+          <line x1="56" y1="50" x2="61" y2="57" stroke="#FFFFFF" stroke-width="1.5" opacity="0.65"/>
+          <path d="M46 66 L54 66 L50 70 Z" fill="#FB7185"/>
+          <path d="M40 73 Q50 80 60 73" fill="none" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+      } else if (styleVariant === 2) {
+        // Shocked cat with tiny 'o' mouth
+        eyesAndMouth = `
+          <circle cx="40" cy="53" r="8.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="40" cy="53" r="2.5" fill="#0F172A"/>
+          <circle cx="60" cy="53" r="8.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="60" cy="53" r="2.5" fill="#0F172A"/>
+          <path d="M46 65 L54 65 L50 69 Z" fill="#FB7185"/>
+          <ellipse cx="50" cy="75" rx="4.5" ry="5.5" fill="#7F1D1D" stroke="#1E293B" stroke-width="2.2"/>
+        `;
+      } else {
+        // Smug wink cat
+        eyesAndMouth = `
+          <circle cx="40" cy="53" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="41" cy="53" r="4" fill="#0F172A"/>
+          <path d="M53 54 Q60 47 67 54" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M46 65 L54 65 L50 69 Z" fill="#FB7185"/>
+          <path d="M44 72 Q50 77 57 71" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      }
+
+      const spotsMarkup = hasSpots
+        ? `<circle cx="33" cy="39" r="5" fill="#1E293B" opacity="0.16"/><circle cx="67" cy="41" r="4" fill="#1E293B" opacity="0.16"/>`
+        : "";
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect width="100" height="100" fill="${bg}"/>
+          <g transform="translate(50 54) rotate(${tilt}) translate(-50 -54)">
+            <polygon points="22,44 26,16 45,35" fill="${fur}" stroke="#1E293B" stroke-width="2.8" stroke-linejoin="round"/>
+            <polygon points="26,40 29,22 41,35" fill="${innerEar}"/>
+            <polygon points="78,44 74,16 55,35" fill="${fur}" stroke="#1E293B" stroke-width="2.8" stroke-linejoin="round"/>
+            <polygon points="74,40 71,22 59,35" fill="${innerEar}"/>
+            <ellipse cx="50" cy="58" rx="30" ry="26" fill="${fur}" stroke="#1E293B" stroke-width="2.8"/>
+            ${spotsMarkup}
+            <line x1="15" y1="57" x2="31" y2="59" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="16" y1="64" x2="31" y2="63" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="85" y1="57" x2="69" y2="59" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="84" y1="64" x2="69" y2="63" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+            ${eyesAndMouth}
+          </g>
+        </svg>
+      `.trim();
+
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+
+    // State
+    let enteredRole = sessionStorage.getItem("portal_role") || null;
+    let draftProfile = JSON.parse(sessionStorage.getItem("draft_profile") || "null");
+    let currentUser = null;
+    let generatedOTP = null;
+    let otpVerified = sessionStorage.getItem("otp_verified") === "true";
+    let portalConfig = { forceRelease: false, joe: { rw: 760, math: 780 }, honda: { rw: 740, math: 770 } };
+    let heartbeatInterval = null;
+    let adminListenersInitialized = false;
+
+    const views = ["gate", "profile-details", "google", "otp", "banned", "portal"];
+    function showView(name) {
+      views.forEach(v => document.getElementById(`view-${v}`).classList.add("hidden"));
+      document.getElementById(`view-${name}`).classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 2. STEP 1: SECRET TOKEN GATE
+    // =========================================================================
+    function syncCatPreview() {
+      const nameVal = document.getElementById("input-full-name").value.trim();
+      const nickVal = document.getElementById("input-nickname").value.trim();
+      const seed = nickVal || nameVal || sessionStorage.getItem("cat_seed") || Math.random().toString(36).slice(2);
+      document.getElementById("intake-cat-preview").src = generateFunnyCatAvatar(seed);
+    }
+
+    ["input-full-name", "input-nickname"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", syncCatPreview);
+    });
+
+    if (enteredRole && draftProfile) {
+      document.getElementById("google-step-nickname").textContent = draftProfile.nickname;
+      document.getElementById("google-step-cat-avatar").src = draftProfile.catAvatar;
+      showView("google");
+    } else if (enteredRole) {
+      syncCatPreview();
+      showView("profile-details");
+    }
+
+    document.getElementById("form-token").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("input-token").value.trim().toLowerCase();
+      const errEl = document.getElementById("gate-error");
+      if (val === PIRATE_TOKEN) {
+        enteredRole = "student";
+      } else if (val === ADMIN_TOKEN) {
+        enteredRole = "admin";
+      } else {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      sessionStorage.setItem("portal_role", enteredRole);
+      if (!sessionStorage.getItem("cat_seed")) {
+        sessionStorage.setItem("cat_seed", `${enteredRole}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      }
+      syncCatPreview();
+      showView("profile-details");
+    });
+
+    // =========================================================================
+    // 3. STEP 2: FULL NAME, NICKNAME, AGE, GENDER + FUNNY CAT AVATAR
+    // =========================================================================
+    document.getElementById("form-profile-details").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("input-full-name").value.trim();
+      const nickname = document.getElementById("input-nickname").value.trim();
+      const age = Number(document.getElementById("input-age").value);
+      const gender = document.getElementById("input-gender").value;
+
+      const uniqueSeed = `${nickname.toLowerCase()}|${fullName.toLowerCase()}|${age}|${gender}|${sessionStorage.getItem("cat_seed") || ""}`;
+      const catAvatar = generateFunnyCatAvatar(uniqueSeed);
+
+      draftProfile = { fullName, nickname, age, gender, catAvatar };
+      sessionStorage.setItem("draft_profile", JSON.stringify(draftProfile));
+
+      document.getElementById("google-step-nickname").textContent = nickname;
+      document.getElementById("google-step-cat-avatar").src = catAvatar;
+      showView("google");
+    });
+
+    // =========================================================================
+    // 4. STEP 3: GOOGLE OAUTH SIGN-IN
+    // =========================================================================
+    document.getElementById("btn-google-signin").addEventListener("click", async () => {
+      const errEl = document.getElementById("google-error");
+      errEl.classList.add("hidden");
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      clearInterval(heartbeatInterval);
+      sessionStorage.clear();
+      await signOut(auth);
+      location.reload();
+    });
+
+    // =========================================================================
+    // 5. STEP 4: REAL 6-DIGIT GMAIL OTP VIA EMAILJS
+    // =========================================================================
+    async function sendOtpEmail(user) {
+      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      const targetEmail = typeof user === "string" ? user : user.email;
+      const recipientName = draftProfile?.nickname || draftProfile?.fullName || user?.displayName || "Student";
+      document.getElementById("otp-target-email").textContent = targetEmail;
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          email: targetEmail,
+          name: recipientName,
+          passcode: generatedOTP,
+          subject: "Six-digit code for Jozen_Countdown",
+          message: `Your 6-digit verification code for College Board Bluebook™ (Jozen_Countdown) is: ${generatedOTP}`
+        });
+      } catch (err) {
+        console.error("EmailJS Error:", err);
+        alert("Failed to send OTP email. Verify your EmailJS service connection.");
+      }
+    }
+
+    document.getElementById("btn-resend-otp").addEventListener("click", () => {
+      if (currentUser?.email) sendOtpEmail(currentUser);
+    });
+
+    document.getElementById("form-otp").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("input-otp").value.trim();
+      const errEl = document.getElementById("otp-error");
+      if (code === generatedOTP) {
+        errEl.classList.add("hidden");
+        otpVerified = true;
+        sessionStorage.setItem("otp_verified", "true");
+        await routeAfterAuth(currentUser);
+      } else {
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // 6. AUTH STATE & SAVING PROFILE + UNIQUE CAT AVATAR
+    // =========================================================================
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUser = user;
+      document.getElementById("header-user-area").classList.remove("hidden");
+      document.getElementById("header-email").textContent = user.email;
+
+      const isAdmin = enteredRole === "admin" || user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      document.getElementById("header-role-badge").textContent = isAdmin ? "Administrator" : "Candidate";
+
+      if (!otpVerified) {
+        showView("otp");
+        await sendOtpEmail(user);
+        return;
+      }
+      await routeAfterAuth(user);
+    });
+
+    async function routeAfterAuth(user) {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      const existing = snap.exists() ? snap.data() : {};
+      const isAdmin = enteredRole === "admin" || user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+      if (existing.banned && !isAdmin) {
+        showView("banned");
+        return;
+      }
+
+      if (!draftProfile && !existing.nickname) {
+        syncCatPreview();
+        showView("profile-details");
+        return;
+      }
+
+      const fullName = draftProfile?.fullName || existing.fullName || user.displayName || "Candidate";
+      const nickname = draftProfile?.nickname || existing.nickname || fullName.split(" ")[0] || "Friend";
+      const age = draftProfile?.age ?? existing.age ?? "—";
+      const gender = draftProfile?.gender || existing.gender || "—";
+      const catAvatar = draftProfile?.catAvatar || existing.catAvatar || generateFunnyCatAvatar(`${user.uid}|${nickname}|${fullName}`);
+
+      const mergedProfile = {
+        email: user.email,
+        fullName,
+        nickname,
+        age,
+        gender,
+        catAvatar,
+        banned: existing.banned || false,
+        activeMinutes: existing.activeMinutes || 1,
+        lastSeen: serverTimestamp()
+      };
+
+      await setDoc(userRef, mergedProfile, { merge: true });
+      enterPortal(user, mergedProfile, isAdmin);
+    }
+
+    // =========================================================================
+    // 7. PORTAL DASHBOARD WITH NICKNAME WELCOME & CAT PROFILE
+    // =========================================================================
+    function enterPortal(user, profile, isAdmin) {
+      showView("portal");
+      const nick = profile.nickname || "Friend";
+
+      document.getElementById("student-welcome-heading").textContent = `Welcome, ${nick}!`;
+      document.getElementById("student-meta-line").textContent = `${profile.fullName || user.displayName || "Candidate"} • Age ${profile.age} • ${profile.gender}`;
+      document.getElementById("student-avatar").src = profile.catAvatar;
+      document.getElementById("header-cat-avatar").src = profile.catAvatar;
+
+      if (isAdmin && !adminListenersInitialized) {
+        adminListenersInitialized = true;
+        document.getElementById("admin-panel").classList.remove("hidden");
+        initAdminListeners();
+      }
+
+      onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+        if (docSnap.exists() && docSnap.data().banned && !isAdmin) {
+          clearInterval(heartbeatInterval);
+          showView("banned");
+        }
+      });
+
+      const configRef = doc(db, "config", "portal");
+      onSnapshot(configRef, async (snap) => {
+        if (!snap.exists()) {
+          await setDoc(configRef, portalConfig);
+          return;
+        }
+        portalConfig = snap.data();
+        renderScores();
+        if (isAdmin) {
+          document.getElementById("edit-joe-rw").value = portalConfig.joe.rw;
+          document.getElementById("edit-joe-math").value = portalConfig.joe.math;
+          document.getElementById("edit-honda-rw").value = portalConfig.honda.rw;
+          document.getElementById("edit-honda-math").value = portalConfig.honda.math;
+          document.getElementById("btn-toggle-release").textContent = portalConfig.forceRelease
+            ? "Lock Scores (Revert to Countdown)"
+            : "Force Early Score Release";
+        }
+      });
+
+      clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(async () => {
+        try {
+          await updateDoc(doc(db, "users", user.uid), {
+            activeMinutes: increment(1),
+            lastSeen: serverTimestamp()
+          });
+        } catch (err) { console.error(err); }
+      }, 60000);
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = TARGET_RELEASE_MS - now;
+      const isReleased = diff <= 0 || portalConfig.forceRelease;
+
+      const timerEl = document.getElementById("countdown-timer");
+      const pillEl = document.getElementById("release-status-pill");
+
+      if (diff <= 0) {
+        timerEl.textContent = "00d 00h 00m 00s";
+      } else {
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        timerEl.textContent = `${String(d).padStart(2, "0")}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      }
+
+      if (isReleased) {
+        pillEl.textContent = "Scores Released";
+        pillEl.className = "mt-1.5 inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold";
+      } else {
+        pillEl.textContent = "Scores Pending Release";
+        pillEl.className = "mt-1.5 inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium";
+      }
+      renderScores();
+    }
+
+    function renderScores() {
+      const isReleased = Date.now() >= TARGET_RELEASE_MS || portalConfig.forceRelease;
+      ["joe", "honda"].forEach((key) => {
+        const lockedEl = document.getElementById(`${key}-locked`);
+        const unlockedEl = document.getElementById(`${key}-unlocked`);
+        if (isReleased) {
+          lockedEl.classList.add("hidden");
+          unlockedEl.classList.remove("hidden");
+          const rw = Number(portalConfig[key].rw) || 0;
+          const math = Number(portalConfig[key].math) || 0;
+          document.getElementById(`${key}-rw`).textContent = rw;
+          document.getElementById(`${key}-math`).textContent = math;
+          document.getElementById(`${key}-total`).textContent = rw + math;
+        } else {
+          lockedEl.classList.remove("hidden");
+          unlockedEl.classList.add("hidden");
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. ADMIN CONTROLS & SECURITY LOGGING
+    // =========================================================================
+    function initAdminListeners() {
+      document.getElementById("btn-toggle-release").addEventListener("click", async () => {
+        await updateDoc(doc(db, "config", "portal"), { forceRelease: !portalConfig.forceRelease });
+      });
+
+      document.getElementById("btn-save-joe").addEventListener("click", async () => {
+        const rw = Number(document.getElementById("edit-joe-rw").value) || 0;
+        const math = Number(document.getElementById("edit-joe-math").value) || 0;
+        await updateDoc(doc(db, "config", "portal"), { "joe.rw": rw, "joe.math": math });
+      });
+
+      document.getElementById("btn-save-honda").addEventListener("click", async () => {
+        const rw = Number(document.getElementById("edit-honda-rw").value) || 0;
+        const math = Number(document.getElementById("edit-honda-math").value) || 0;
+        await updateDoc(doc(db, "config", "portal"), { "honda.rw": rw, "honda.math": math });
+      });
+
+      onSnapshot(collection(db, "users"), (snap) => {
+        const tbody = document.getElementById("admin-users-tbody");
+        tbody.innerHTML = "";
+        snap.forEach((uDoc) => {
+          const u = uDoc.data();
+          const avatarSrc = u.catAvatar || generateFunnyCatAvatar(uDoc.id);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="px-4 py-2.5"><img src="${avatarSrc}" alt="Cat" class="w-8 h-8 rounded-full border border-slate-300 bg-white" /></td>
+            <td class="px-4 py-2.5"><div class="font-bold text-[#14233c]">${u.nickname || "—"}</div><div class="text-[11px] text-slate-500">${u.fullName || "—"}</div></td>
+            <td class="px-4 py-2.5 text-slate-600">${u.age || "—"} • ${u.gender || "—"}</td>
+            <td class="px-4 py-2.5 text-slate-600">${u.email || "—"}</td>
+            <td class="px-4 py-2.5 tabular-nums">${u.activeMinutes || 0}m</td>
+            <td class="px-4 py-2.5">${u.banned ? '<span class="text-red-600 font-bold">Suspended</span>' : '<span class="text-emerald-600 font-semibold">Active</span>'}</td>
+            <td class="px-4 py-2.5">
+              <button data-uid="${uDoc.id}" data-banned="${!!u.banned}" class="btn-toggle-ban px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${u.banned ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
+                ${u.banned ? 'Restore' : 'Suspend'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll(".btn-toggle-ban").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const uid = btn.getAttribute("data-uid");
+            const currentlyBanned = btn.getAttribute("data-banned") === "true";
+            await updateDoc(doc(db, "users", uid), { banned: !currentlyBanned });
+          });
+        });
+      });
+
+      const alertsQuery = query(collection(db, "alerts"), orderBy("timestamp", "desc"), limit(20));
+      onSnapshot(alertsQuery, (snap) => {
+        const listEl = document.getElementById("admin-alerts-list");
+        if (snap.empty) {
+          listEl.innerHTML = '<div class="text-slate-400 italic">No security alerts recorded yet.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        snap.forEach((aDoc) => {
+          const a = aDoc.data();
+          const row = document.createElement("div");
+          row.className = "p-2 rounded bg-white border border-red-200 text-red-900 flex justify-between gap-2";
+          row.innerHTML = `<span><strong>${a.email || "Unknown"}:</strong> ${a.reason}</span><span class="text-slate-400 shrink-0">${a.timestamp?.toDate ? a.timestamp.toDate().toLocaleTimeString() : ""}</span>`;
+          listEl.appendChild(row);
+        });
+      });
+    }
+
+    async function logSecurityAlert(reason) {
+      if (!currentUser) return;
+      try {
+        await addDoc(collection(db, "alerts"), {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          reason,
+          timestamp: serverTimestamp()
+        });
+      } catch (err) { console.error(err); }
+    }
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "PrintScreen") logSecurityAlert("PrintScreen key pressed");
+    });
+  </script>
+</body>
+</html>
